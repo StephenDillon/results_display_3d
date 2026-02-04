@@ -1,4 +1,27 @@
-Black() body();
+// --- MakerWorld Parameters ---
+/* [Text Settings] */
+// Enter the Marathon Name and Finish Time for each plaque
+// Format: ["Marathon Name", "Finish Time"]
+Data = [
+    ["2024 BOSTON MARATHON", "3:25:14"],
+    ["2023 NEW YORK MARATHON", "3:45:00"]
+];
+
+// How deep should the text be? (mm)
+Text_Depth = 2;
+// Font Size
+Font_Size = 6;
+// Spacing between duplicates (mm)
+Spacing = 40;
+
+/* [Hidden] */
+$fn = 64; // Smoothness of the font
+
+
+// --- Adjust these to match your Tinkercad model dimensions ---
+Total_Width = 160;  // The total length of your plate in mm
+Center_Y = 72;      // Move this up/down to center the text on the plate
+Surface_Z = 10;      // The height of the plate surface
 
 module Black()
 {
@@ -16,40 +39,29 @@ module White()
     }
 }
 
+module Plaque(name, time) {
+    // 1. The Base Body
+    Black() body();
 
-// --- MakerWorld Parameters ---
-/* [Text Settings] */
-// Enter the Marathon Name
-Marathon_Name = "2024 BOSTON MARATHON"; 
-// Enter your Finish Time
-Finish_Time = "3:25:14";
-// How deep should the text be? (mm)
-Text_Depth = 2;
-// Font Size
-Font_Size = 6;
+    // 2. Left-Aligned Marathon Name
+    White() translate([-75, Center_Y, Surface_Z]) { // 5mm padding from the left edge
+        linear_extrude(height = Text_Depth) {
+            text(name, size = Font_Size, halign = "left", valign = "center");
+        }
+    }
 
-/* [Hidden] */
-$fn = 64; // Smoothness of the font
-
-
-
-// --- Adjust these to match your Tinkercad model dimensions ---
-Total_Width = 160;  // The total length of your plate in mm
-Center_Y = 72;      // Move this up/down to center the text on the plate
-Surface_Z = 10;      // The height of the plate surface
-
-// 2. Left-Aligned Marathon Name
-White() translate([-75, Center_Y, Surface_Z]) { // 5mm padding from the left edge
-    linear_extrude(height = Text_Depth) {
-        text(Marathon_Name, size = Font_Size, halign = "left", valign = "center");
+    // 3. Right-Aligned Finish Time
+    White() translate([Total_Width - 5 - 80, Center_Y, Surface_Z]) { // 5mm padding from the right edge
+        linear_extrude(height = Text_Depth) {
+            text(time, size = Font_Size, halign = "right", valign = "center");
+        }
     }
 }
 
-// 3. Right-Aligned Finish Time
-White() translate([Total_Width - 5 - 80, Center_Y, Surface_Z]) { // 5mm padding from the right edge
-    linear_extrude(height = Text_Depth) {
-        text(Finish_Time, size = Font_Size, halign = "right", valign = "center");
-    }
+// Generate all plaques from the Data list
+for (i = [0 : len(Data) - 1]) {
+    translate([0, i * Spacing, 0])
+        Plaque(Data[i][0], Data[i][1]);
 }
 
 
